@@ -1,9 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import axios from 'axios'
 
 function App() {
   const [query, setQuery] = useState("")
   const [search, setSearch] = useState([])
+
+  const debounce = (callback, delay) => {
+    let timeout
+    return (value) => {
+      clearTimeout(timeout)
+      timeout = setTimeout(() => {
+        callback(value)
+      }, delay)
+    }
+  }
 
   const axiosProducts = async (query) => {
 
@@ -19,8 +29,12 @@ function App() {
     }
   }
 
+  const debouncedAxiosProducts = useCallback(
+    debounce(axiosProducts, 500)
+    , [])
+
   useEffect(() => {
-    axiosProducts(query)
+    debouncedAxiosProducts(query)
   }, [query])
 
 
